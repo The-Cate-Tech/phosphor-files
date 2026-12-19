@@ -30,6 +30,24 @@
 test suite in clean Rocky 10, Fedora 43, Arch and Debian 13 containers with
 each distro's own GTK/libadwaita, plus an 8-second GUI start.
 
+## Results for 0.1.0 (2026-12-19)
+
+| Distro | GTK | Tests | Selftest | GUI start |
+|---|---|---|---|---|
+| Rocky Linux 10.3 | 4.16.7 | 36/36 | OK | OK (Wayland, weston headless) |
+| Fedora 43 | 4.20.4 | 36/36 | OK | OK |
+| Arch Linux | 4.24.2 | 36/36 | OK | OK |
+| Debian 13 | 4.18.6 | 36/36 | OK | OK |
+
+- **RPM**: `rpmbuild -ta phosphor-fi-0.1.0-vendored.tar.gz` on a clean Rocky
+  10.3 container with Rocky's own Rust (1.97.1), no network for cargo;
+  installed with dnf; `phosphor-fi --version` runs.
+- **AppImage**: runs on stock Rocky 10.3 with only `gtk4` and `libadwaita`
+  installed: `--selftest` OK, window up.
+- **Minimum Rust**: `cargo +1.88.0 check` passes.
+- **Flatpak**: manifest written, NOT built yet (the GNOME 50 SDK has to be
+  downloaded; build it on Petra).
+
 ## Checked by hand in a virtual display (0.1.0)
 
 Window and sidebar; sound-alike search ("fotos" → "Photos from Dad");
