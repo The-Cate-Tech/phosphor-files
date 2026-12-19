@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.the_cate_tech.PhosphorFi</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Phosphor Fi Files</name>
+  <summary>A simple, fast file manager with forgiving search</summary>
+  <developer id="io.github.the_cate_tech">
+    <name>Cate-Tech</name>
+  </developer>
+  <description>
+    <p>
+      Fi is a plain file manager in the spirit of GNOME Files, in the Phosphor
+      suite's dark, modern look. No telemetry and no network code: nothing
+      leaves your computer.
+    </p>
+    <ul>
+      <li>Every drive appears the instant it's mounted and disappears when it's unmounted, including internal drives from /etc/fstab</li>
+      <li>Search the folder you're in and everything under it; typos and sound-alike names still match</li>
+      <li>Copy the folder's path with one button (Shift-click for a terminal-safe quoted path)</li>
+      <li>Several windows, with drag and drop between them</li>
+      <li>Open any folder in Pt, the Phosphor terminal</li>
+      <li>Find duplicate files across folders and drives by their contents</li>
+      <li>Optional link for Phosphor: it can search, find duplicates and propose tidy-ups, fenced away from your system, and nothing moves until you press Apply</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.the_cate_tech.PhosphorFi.desktop</launchable>
+  <url type="homepage">https://github.com/The-Cate-Tech/phosphor-fi</url>
+  <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-fi/issues</url>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="0.1.0" date="2026-12-19">
+      <description>
+        <p>First release: live drives, forgiving search, copy path, multi-window drag and drop, Open in Pt, duplicate finder, organize preview with undo, Phosphor link.</p>
+      </description>
+    </release>
+  </releases>
+</component>

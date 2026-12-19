@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Phosphor Fi Files
+GenericName=File Manager
+Comment=Browse your files and drives; forgiving search, live drives, duplicates, open in Pt
+Exec=phosphor-fi %U
+Icon=io.github.the_cate_tech.PhosphorFi
+Terminal=false
+Categories=System;Core;FileTools;FileManager;GTK;
+Keywords=files;folders;file manager;explorer;drives;search;duplicates;fi;phosphor;
+MimeType=inode/directory;
+StartupNotify=true
+StartupWMClass=io.github.the_cate_tech.PhosphorFi
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=phosphor-fi

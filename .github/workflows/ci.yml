@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev xvfb pkg-config desktop-file-utils appstream
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: xvfb-run -a cargo test --locked
+      - run: desktop-file-validate data/*.desktop && appstreamcli validate --no-net data/*.metainfo.xml
+      - name: Dependency licenses are all on the reviewed allow-list
+        run: |
+          bash build-aux/gen-third-party.sh
+          git diff --exit-code THIRD-PARTY.md || { echo "THIRD-PARTY.md is stale: run build-aux/gen-third-party.sh and commit"; exit 1; }
+      - run: cargo test --release --locked --no-run && cargo build --release --locked
+      - name: Distro runs (Rocky 10, Fedora, Arch, Debian)
+        run: scripts/test-distros.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: distro-tests
+          path: dist/distro-tests/

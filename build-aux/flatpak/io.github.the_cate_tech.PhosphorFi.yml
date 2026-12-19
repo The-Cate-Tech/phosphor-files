@@ -1,0 +1,67 @@
+# Flatpak manifest for Phosphor Fi Files.
+#
+#   flatpak install --user flathub org.gnome.Sdk//50 org.gnome.Platform//50 \
+#       org.freedesktop.Sdk.Extension.rust-stable//25.08
+#   flatpak-builder --user --install --force-clean flatpak-build \
+#       build-aux/flatpak/io.github.the_cate_tech.PhosphorFi.yml
+#   flatpak run io.github.the_cate_tech.PhosphorFi
+#
+# Single-file bundle for GitHub releases:
+#   flatpak-builder --repo=repo --force-clean flatpak-build build-aux/flatpak/io.github.the_cate_tech.PhosphorFi.yml
+#   flatpak build-bundle repo phosphor-fi.flatpak io.github.the_cate_tech.PhosphorFi
+#
+# Be honest about the sandbox: a file manager needs your whole filesystem
+# (--filesystem=host), the drive service (UDisks2) and permission to start
+# Pt outside the sandbox (flatpak-spawn --host via org.freedesktop.Flatpak).
+# With those, the sandbox protects very little. The Flatpak is offered for
+# convenience and updates, not as a security boundary. docs/PACKAGING.md.
+#
+# Build-time network (--share=network) lets cargo fetch crates. Flathub
+# forbids that; generate cargo-sources.json before submitting.
+
+id: io.github.the_cate_tech.PhosphorFi
+runtime: org.gnome.Platform
+runtime-version: "50"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: phosphor-fi
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --filesystem=host
+  - --filesystem=xdg-data/Trash
+  - --system-talk-name=org.freedesktop.UDisks2
+  - --talk-name=org.gtk.vfs.*
+  - --filesystem=xdg-run/gvfsd
+  # Open folder path in Pt: runs pt-term on the host.
+  - --talk-name=org.freedesktop.Flatpak
+  # The local Phosphor socket ($XDG_RUNTIME_DIR/phosphor-fi.sock).
+  - --filesystem=xdg-run/phosphor-fi.sock
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/phosphor-fi/cargo
+    CARGO_TERM_COLOR: never
+
+modules:
+  - name: phosphor-fi
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+    build-commands:
+      - cargo build --release --locked
+      - install -Dm755 target/release/phosphor-fi /app/bin/phosphor-fi
+      - install -Dm644 data/io.github.the_cate_tech.PhosphorFi.desktop /app/share/applications/io.github.the_cate_tech.PhosphorFi.desktop
+      - install -Dm644 data/io.github.the_cate_tech.PhosphorFi.metainfo.xml /app/share/metainfo/io.github.the_cate_tech.PhosphorFi.metainfo.xml
+      - install -Dm644 data/icons/hicolor/scalable/apps/io.github.the_cate_tech.PhosphorFi.svg /app/share/icons/hicolor/scalable/apps/io.github.the_cate_tech.PhosphorFi.svg
+      - for z in 16 32 48 64 128 256 512; do install -Dm644 data/icons/hicolor/${z}x${z}/apps/io.github.the_cate_tech.PhosphorFi.png /app/share/icons/hicolor/${z}x${z}/apps/io.github.the_cate_tech.PhosphorFi.png; done
+      - install -Dm644 -t /app/share/licenses/phosphor-fi LICENSE THIRD-PARTY.md TRADEMARKS.md
+    sources:
+      - type: dir
+        path: ../..
