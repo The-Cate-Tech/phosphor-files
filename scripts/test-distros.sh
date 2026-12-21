@@ -13,7 +13,10 @@ cd "$(dirname "$0")/.."
 eng="$(command -v podman || command -v docker)"
 out=dist/distro-tests; mkdir -p "$out"
 bin=target/release/phosphor-fi
-libtest=$(ls -t target/release/deps/phosphor_fi-* | grep -v '\.d$' | while read f; do "$f" --list 2>/dev/null | grep -q "fuzzy::tests" && echo "$f" && break; done)
+# The unit-test binary for the library, asked from cargo rather than guessed
+# from target/release/deps (CI caches and toolchains name things differently).
+libtest=$(cargo test --release --locked --no-run --message-format=json 2>/dev/null \
+  | jq -r 'select(.reason=="compiler-artifact" and .profile.test and (.target.kind|index("lib"))) | .executable' | head -1)
 [ -x "$bin" ] && [ -n "$libtest" ] || { echo "build first: cargo build --release && cargo test --release --no-run"; exit 1; }
 
 ca_args=(); proxy_env=()
@@ -63,7 +66,7 @@ targets=("$@"); [ ${#targets[@]} -eq 0 ] && targets=(rocky fedora arch debian)
 for t in "${targets[@]}"; do
   echo "### $t"
   "$eng" run --rm --network host "${ca_args[@]}" "${proxy_env[@]}" \
-    -v "$PWD/$bin:/w/phosphor-fi:ro" -v "$PWD/$libtest:/w/libtest:ro" \
+    -v "$PWD/$bin:/w/phosphor-fi:ro" -v "$libtest:/w/libtest:ro" \
     "${image[$t]}" bash -c "$common ${setup[$t]}; $run_tests" > "$out/$t.log" 2>&1
   grep -E "^==|^Phosphor|selftest|^[0-9]+$|result|GUI:|FAILED|panicked|CRITICAL" "$out/$t.log"
 done
