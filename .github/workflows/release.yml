@@ -1,4 +1,11 @@
-name: Release
+# Releases: GitHub only makes an empty DRAFT.
+#
+# Every release file (AppImage, RPM, Flatpak, tarballs, SHA256SUMS) is built
+# and tested on Rocky Linux (Petra) and uploaded to this draft, then the
+# draft is published by hand. GitHub never builds release files itself, so
+# the files people download are exactly the ones that were tested, and the
+# checksums always match.
+name: Draft release
 
 on:
   push:
@@ -8,18 +15,23 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  draft:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev pkg-config libfuse2t64
-      - uses: dtolnay/rust-toolchain@stable
-      - run: build-aux/appimage/build-appimage.sh
-      - run: scripts/make-tarballs.sh
-      - run: cd dist && sha256sum *.AppImage *.tar.gz > SHA256SUMS
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*
-          body_path: CHANGELOG.md
+      - name: Create an empty draft (files come from Petra)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; leaving it alone."
+            exit 0
+          fi
+          notes=""
+          if [ -f CHANGELOG.md ]; then
+            notes=$(awk -v v="${TAG#v}" '/^## /{p = index($0, v) > 0; next} p' CHANGELOG.md)
+          fi
+          [ -n "$notes" ] || notes="Release $TAG. Files are built and tested on Rocky Linux, then attached here."
+          gh release create "$TAG" --draft --verify-tag --title "$REPO_NAME $TAG" --notes "$notes"
