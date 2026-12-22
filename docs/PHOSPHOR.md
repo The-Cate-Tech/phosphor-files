@@ -1,12 +1,12 @@
-# Phosphor and Fi
+# Phosphor and Files
 
-Fi can be a tool for Phosphor (or any local model that does tool calls):
+Files can be a tool for Phosphor (or any local model that does tool calls):
 search every drive, find duplicates, and propose tidy-ups. It's off until you
-switch on **Preferences › Let Phosphor use Fi**.
+switch on **Preferences › Let Phosphor use Files**.
 
 ## The fence
 
-Fi checks every path in every request, and every path in every result,
+Files checks every path in every request, and every path in every result,
 against this:
 
 - every drive **except the boot drive**: allowed;
@@ -15,7 +15,7 @@ against this:
 - everything else: refused, with a message saying why.
 
 Phosphor can never delete permanently and can never apply a plan. It can
-only *propose* one; you see it in Fi and press Apply or Cancel. Undo puts
+only *propose* one; you see it in Files and press Apply or Cancel. Undo puts
 everything back. `phosphor-fi --scope` prints the fence for this machine.
 
 ## The link
@@ -48,7 +48,7 @@ the fence.
 definitions. Phosphor's tool runner sends `{"cmd": <name>, ...arguments}` to
 the socket and passes the reply back to the model. The tool-runner side lives
 in Phosphor's own repo and is planned for a Phosphor release (see
-ROADMAP.md); Fi's side is complete and testable today with `--cmd`.
+ROADMAP.md); Files's side is complete and testable today with `--cmd`.
 
 Phosphor must use the socket, not run `phosphor-fi --search` itself: the
 command line is for *you* and isn't fenced.

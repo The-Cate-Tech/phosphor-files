@@ -1,8 +1,8 @@
 # Roadmap
 
 ## 0.2
-1. Phosphor side: tool runner in Phosphor that sends Fi's tools over the
-   socket (Fi's side is done).
+1. Phosphor side: tool runner in Phosphor that sends Files's tools over the
+   socket (Files's side is done).
 2. Grid view with thumbnails (RAW previews via embedded JPEGs).
 3. Progress window for long copies, with cancel and conflict choices
    (keep both / skip), instead of always "keep both".

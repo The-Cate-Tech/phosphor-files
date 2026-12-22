@@ -3,7 +3,7 @@
 //! Organize plans: Phosphor proposes, you approve.
 //!
 //! A plan is a list of moves (and, optionally, files to send to Trash).
-//! Phosphor can only *submit* a plan. Fi checks every path against the
+//! Phosphor can only *submit* a plan. Files checks every path against the
 //! scope, shows the plan in a preview window, and changes nothing until you
 //! press Apply. Every applied plan is written to a journal, so one click
 //! puts everything back (Undo), including files that went to Trash.
@@ -46,7 +46,7 @@ impl Plan {
 }
 
 /// Check a plan. `scope` is Some for plans from Phosphor (fenced), None for
-/// plans you made in Fi yourself. Returns the plan with resolved paths, or
+/// plans you made in Files yourself. Returns the plan with resolved paths, or
 /// every problem found.
 pub fn validate(plan: &Plan, scope: Option<&Scope>) -> Result<Plan, Vec<String>> {
     let mut problems = Vec::new();
@@ -77,7 +77,7 @@ pub fn validate(plan: &Plan, scope: Option<&Scope>) -> Result<Plan, Vec<String>>
         }
         if std::fs::symlink_metadata(&to).is_ok() {
             problems.push(format!(
-                "{} already exists (Fi never overwrites)",
+                "{} already exists (Files never overwrites)",
                 to.display()
             ));
             continue;
@@ -218,7 +218,7 @@ pub fn apply(plan: &Plan, journal_dir: &Path) -> Journal {
             }
             if std::fs::symlink_metadata(&m.to).is_ok() {
                 j.error = Some(format!(
-                    "{} appeared before Fi got to it; stopped",
+                    "{} appeared before Files got to it; stopped",
                     m.to.display()
                 ));
                 break 'run;
@@ -415,7 +415,7 @@ pub fn undo(j: &Journal, dir: &Path) -> Result<(), Vec<String>> {
     }
 }
 
-/// Fi's own simple proposal: sort the loose files in one folder into
+/// Files's own simple proposal: sort the loose files in one folder into
 /// Pictures / Videos / Audio / Documents / Archives / Code subfolders.
 /// It's a proposal like any other: you see it before anything moves.
 pub fn propose_by_type(dir: &Path) -> Plan {

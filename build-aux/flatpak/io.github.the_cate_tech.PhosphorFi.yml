@@ -1,4 +1,4 @@
-# Flatpak manifest for Phosphor Fi Files.
+# Flatpak manifest for Phosphor Files.
 #
 #   flatpak install --user flathub org.gnome.Sdk//50 org.gnome.Platform//50 \
 #       org.freedesktop.Sdk.Extension.rust-stable//25.08

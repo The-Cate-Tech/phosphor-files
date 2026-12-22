@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dennis Walter Godowsky
-//! One Fi window: sidebar, path bar with the copy-path button, search bar
+//! One Files window: sidebar, path bar with the copy-path button, search bar
 //! under it, the file list, and drag and drop between windows.
 
 use super::{shell_quote, sidebar, App};
@@ -155,7 +155,7 @@ impl Win {
             let s = app.settings.borrow();
             window.set_default_size(s.width, s.height);
         }
-        window.set_title(Some("Fi"));
+        window.set_title(Some("Files"));
         window.set_icon_name(Some(crate::APP_ID));
 
         let dir_list = gtk::DirectoryList::new(Some(ATTRS), Some(location));
@@ -448,7 +448,7 @@ impl Win {
         menu.append_section(None, &sec);
         let sec = gio::Menu::new();
         sec.append(Some("Preferences"), Some("app.preferences"));
-        sec.append(Some("About Phosphor Fi Files"), Some("app.about"));
+        sec.append(Some("About Phosphor Files"), Some("app.about"));
         menu.append_section(None, &sec);
         let mb = gtk::MenuButton::new();
         mb.set_icon_name("open-menu-symbolic");
@@ -558,7 +558,7 @@ impl Win {
         side_scroll.set_child(Some(&self.sidebar));
         let side_header = adw::HeaderBar::new();
         side_header.set_show_end_title_buttons(false);
-        let title = gtk::Label::new(Some("Fi"));
+        let title = gtk::Label::new(Some("Files"));
         title.add_css_class("heading");
         side_header.set_title_widget(Some(&title));
         let nw = gtk::Button::from_icon_name("list-add-symbolic");
@@ -930,7 +930,7 @@ impl Win {
             .map(|b| b.display().to_string())
             .filter(|s| s != "/")
             .unwrap_or_else(|| display_location(f));
-        self.window.set_title(Some(&format!("{name} — Fi")));
+        self.window.set_title(Some(&format!("{name} — Files")));
         self.btn_back.set_sensitive(!self.back.borrow().is_empty());
         self.btn_fwd.set_sensitive(!self.fwd.borrow().is_empty());
         self.btn_up.set_sensitive(f.parent().is_some());

@@ -108,7 +108,7 @@ impl App {
                     }
                     match organize::validate(&plan, Some(&scope)) {
                         Err(problems) => {
-                            Reply::err(format!("Fi refused the plan:\n- {}", problems.join("\n- ")))
+                            Reply::err(format!("Files refused the plan:\n- {}", problems.join("\n- ")))
                         }
                         Ok(checked) => {
                             status
@@ -116,10 +116,10 @@ impl App {
                                 .unwrap()
                                 .insert(plan.id.clone(), "waiting".into());
                             if tx.lock().unwrap().send(checked).is_err() {
-                                return Reply::err("Fi is closing");
+                                return Reply::err("Files is closing");
                             }
                             Reply::ok(json!({"plan_id": plan.id, "status": "waiting",
-                                "note": "Shown to the user in Phosphor Fi. Nothing changes unless they press Apply."}))
+                                "note": "Shown to the user in Phosphor Files. Nothing changes unless they press Apply."}))
                         }
                     }
                 }
@@ -137,7 +137,7 @@ impl App {
         Ok(())
     }
 
-    /// Show a plan (from Phosphor or from Fi) in the window that's in front.
+    /// Show a plan (from Phosphor or from Files) in the window that's in front.
     pub fn show_plan(self: &Rc<Self>, plan: Plan) {
         let win = self
             .app
@@ -318,7 +318,7 @@ fn install_app_actions(a: &Rc<App>) {
     act.connect_activate(move |_, _| {
         if let Some(a) = weak.upgrade() {
             let about = adw::AboutDialog::builder()
-                .application_name("Phosphor Fi Files")
+                .application_name("Phosphor Files")
                 .application_icon(crate::APP_ID)
                 .developer_name("Dennis Walter Godowsky · Cate-Tech")
                 .version(env!("CARGO_PKG_VERSION"))
@@ -429,7 +429,7 @@ fn show_preferences(a: &Rc<App>) {
          It can never delete permanently, and nothing moves until you press Apply. The link is a private local socket; nothing goes on the network."
     )));
     let allow = adw::SwitchRow::new();
-    allow.set_title("Let Phosphor use Fi");
+    allow.set_title("Let Phosphor use Files");
     allow.set_active(a.settings.borrow().allow_phosphor);
     let weak = Rc::downgrade(a);
     let dlg_weak = dlg.downgrade();

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dennis Walter Godowsky
-//! Phosphor Fi Files: the file manager of the Phosphor suite.
+//! Phosphor Files: the file manager of the Phosphor suite.
 
 pub mod bus;
 pub mod dupes;

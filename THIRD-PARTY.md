@@ -1,6 +1,6 @@
-# Third-party software in Phosphor Fi Files
+# Third-party software in Phosphor Files
 
-Phosphor Fi Files is Copyright (C) 2026 Dennis Walter Godowsky and licensed
+Phosphor Files is Copyright (C) 2026 Dennis Walter Godowsky and licensed
 GPL-3.0-or-later (see [LICENSE](LICENSE)). It is built from or links to the
 software below. Each keeps its own copyright and license, and every license
 listed is compatible with GPL-3.0-or-later.
@@ -12,8 +12,8 @@ listed is compatible with GPL-3.0-or-later.
 | GTK 4, libadwaita, GLib/GIO, Pango, Cairo, graphene | LGPL-2.1-or-later (Cairo: LGPL-2.1 / MPL-1.1) | your distro | GNOME runtime |
 | glibc | LGPL-2.1-or-later | your distro | runtime |
 
-Nothing is bundled in the AppImage except Fi itself: GTK and libadwaita come
-from your system. Fi has no network code at all.
+Nothing is bundled in the AppImage except Files itself: GTK and libadwaita come
+from your system. Files has no network code at all.
 
 ## 2. Rust crates
 

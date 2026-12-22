@@ -56,7 +56,7 @@ sent over the socket: refused outside the fence, shown in the preview,
 applied, `plan_status` = applied, undone (Trash restored); drag a file from
 one window to another (outline shown, file moved); rubber-band selection
 from empty space; copy path plain and Shift-quoted; Open in Pt (with a
-stand-in `pt-term`); a drive mounted and unmounted while Fi was open (sidebar
+stand-in `pt-term`); a drive mounted and unmounted while Files was open (sidebar
 updated within a second).
 
 ## Still to check on Petra (manual)

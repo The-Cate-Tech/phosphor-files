@@ -1,7 +1,7 @@
 # Trademarks
 
-"Phosphor", "Phosphor Fi Files", "Fi", "Cate-Tech", the Phosphor logo and the
-Fi icon (a black file with a sheet sliding out and a green "Fi") are
+"Phosphor", "Phosphor Files", "Files", "Cate-Tech", the Phosphor logo and the
+Files icon (a black file with a sheet sliding out and a green "Files") are
 trademarks of Dennis Walter Godowsky.
 
 The GPL-3.0-or-later license gives you the code: you may use, study, change and
@@ -11,9 +11,9 @@ trademark rights.
 
 ## What's fine without asking
 
-* Running, packaging and redistributing **unmodified** Phosphor Fi Files under
+* Running, packaging and redistributing **unmodified** Phosphor Files under
   its name, including in distro repositories, Flathub, and AppImage catalogs.
-* Saying your product "is based on Phosphor Fi Files" or "works with Fi".
+* Saying your product "is based on Phosphor Files" or "works with Files".
 * Writing about, reviewing or teaching with it.
 
 ## What needs a new name

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dennis Walter Godowsky
-//! The Phosphor plugin: how Phosphor uses Fi as a tool.
+//! The Phosphor plugin: how Phosphor uses Files as a tool.
 //!
 //! Requests are JSON, one per line, over a Unix socket at
 //! `$XDG_RUNTIME_DIR/phosphor-fi.sock`. The socket is OFF until you switch
-//! on Preferences › Let Phosphor use Fi, it's created owner-only (0600), and
+//! on Preferences › Let Phosphor use Files, it's created owner-only (0600), and
 //! it never listens on the network.
 //!
 //! Phosphor can: list drives, search, find duplicates, and *propose* an
@@ -86,7 +86,7 @@ impl Reply {
 
 pub fn parse(line: &str) -> Result<Command, String> {
     serde_json::from_str(line).map_err(|e| {
-        format!("not a Phosphor Fi command ({e}). Send {{\"cmd\":\"list_tools\"}} for the list.")
+        format!("not a Phosphor Files command ({e}). Send {{\"cmd\":\"list_tools\"}} for the list.")
     })
 }
 
@@ -101,7 +101,7 @@ pub fn tool_schema() -> Value {
     json!([
       {"type":"function","function":{
         "name":"drives",
-        "description":"List the drives Phosphor Fi can see, with which one is the boot drive.",
+        "description":"List the drives Phosphor Files can see, with which one is the boot drive.",
         "parameters":{"type":"object","properties":{}}}},
       {"type":"function","function":{
         "name":"search",
@@ -120,7 +120,7 @@ pub fn tool_schema() -> Value {
           "min_size":{"type":"integer","description":"ignore files smaller than this many bytes","default":1}}}}},
       {"type":"function","function":{
         "name":"propose_organize",
-        "description":"Propose moving files (and sending files to Trash). The user sees the plan in Phosphor Fi and decides; nothing changes unless they press Apply. Never overwrites. Destinations may be new folders.",
+        "description":"Propose moving files (and sending files to Trash). The user sees the plan in Phosphor Files and decides; nothing changes unless they press Apply. Never overwrites. Destinations may be new folders.",
         "parameters":{"type":"object","properties":{
           "title":{"type":"string"},
           "moves":{"type":"array","items":{"type":"object","properties":{"from":{"type":"string"},"to":{"type":"string"}},"required":["from","to"]}},
@@ -224,7 +224,7 @@ pub fn serve(handler: Handler) -> std::io::Result<Server> {
         if UnixStream::connect(&path).is_ok() {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::AddrInUse,
-                "another Phosphor Fi is already listening",
+                "another Phosphor Files is already listening",
             ));
         }
         std::fs::remove_file(&path)?;
@@ -267,11 +267,11 @@ fn handle_conn(stream: UnixStream, h: Handler) {
     }
 }
 
-/// Send one request to a running Fi (`phosphor-fi --cmd`).
+/// Send one request to a running Files (`phosphor-fi --cmd`).
 pub fn send(json: &str) -> Result<Reply, String> {
     parse(json)?;
     let mut s = UnixStream::connect(socket_path()).map_err(|_| {
-        "Phosphor Fi isn't listening. Open Fi and switch on Preferences › Let Phosphor use Fi."
+        "Phosphor Files isn't listening. Open Files and switch on Preferences › Let Phosphor use Files."
             .to_string()
     })?;
     s.write_all(json.trim().as_bytes())

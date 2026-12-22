@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1 — 2026-12-21
+
+Phosphor Fi Files is now **Phosphor Files**, with a new icon: a black file
+with one sheet sliding out and "Files" in Phosphor green, on the suite's dark
+tile. Nothing else changed: same features, same settings, same command
+(`phosphor-fi`) and app ID, so updating keeps everything you had.
+
+**Downloads on this release**
+- **AppImage** (`Phosphor-Files-0.1.1-x86_64.AppImage`): one file, uses your
+  system's GTK 4.14+ and libadwaita 1.5+.
+- **RPM** for Rocky/RHEL 10, plus the source RPM.
+- **Flatpak** bundle.
+- Source tarballs (plain, and vendored for offline builds).
+
 ## 0.1.0 — 2026-12-19
 
 First release.

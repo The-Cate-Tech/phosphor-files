@@ -1,8 +1,8 @@
-# Phosphor Fi Files
+# Phosphor Files
 
-<img src="data/icons/hicolor/256x256/apps/io.github.the_cate_tech.PhosphorFi.png" width="96" align="right" alt="Fi icon">
+<img src="data/icons/hicolor/256x256/apps/io.github.the_cate_tech.PhosphorFi.png" width="96" align="right" alt="Files icon">
 
-**Fi** is a plain, fast file manager for Linux from the Phosphor suite
+**Files** is a plain, fast file manager for Linux from the Phosphor suite
 (Cate-Tech). It looks and works like GNOME Files, in Phosphor's dark, modern
 style, and adds the things that were missing.
 
@@ -28,7 +28,7 @@ No telemetry. No network code. Nothing leaves your machine.
   paths.
 - **Several windows, drag and drop between them.** Dragging shows a dashed
   outline of what you're carrying. Same drive moves, another drive copies;
-  hold Shift to force a move, Ctrl to force a copy. Fi never overwrites: a
+  hold Shift to force a move, Ctrl to force a copy. Files never overwrites: a
   name that's taken becomes "name (2)".
 - **Open folder path in Pt**: right-click a folder (or `Ctrl+Alt+T` for the
   folder you're in). Falls back to Ptyxis, GNOME Terminal, Konsole, or a
@@ -39,7 +39,7 @@ No telemetry. No network code. Nothing leaves your machine.
   Audio, Documents, Archives and Code subfolders.
 - **Every proposal is a preview.** Nothing moves until you press Apply, and
   Undo puts everything back, including anything sent to Trash.
-- **Phosphor can use Fi** (off until you switch it on): search, find
+- **Phosphor can use Files** (off until you switch it on): search, find
   duplicates and propose tidy-ups, fenced away from your system. See
   [docs/PHOSPHOR.md](docs/PHOSPHOR.md).
 
@@ -54,14 +54,14 @@ No telemetry. No network code. Nothing leaves your machine.
 
 "Boot drive" means every partition on the same physical disk as `/`, found
 through LVM, RAID and LUKS, so a separate `/home` partition on that disk
-counts too. Fi enforces this itself, on every path, after resolving symlinks.
+counts too. Files enforces this itself, on every path, after resolving symlinks.
 
 ## Install
 
 | Format | For |
 |---|---|
-| `Phosphor-Fi-0.1.0-x86_64.AppImage` | any distro with GTK 4.14+ and libadwaita 1.5+ |
-| RPM (`rpmbuild -ta phosphor-fi-0.1.0-vendored.tar.gz`) | Rocky/RHEL 10, Fedora |
+| `Phosphor-Files-0.1.1-x86_64.AppImage` | any distro with GTK 4.14+ and libadwaita 1.5+ |
+| RPM (`rpmbuild -ta phosphor-fi-0.1.1-vendored.tar.gz`) | Rocky/RHEL 10, Fedora |
 | Flatpak (`build-aux/flatpak/…yml`) | anywhere; read the sandbox note first |
 | Source tarballs | Arch (PKGBUILD-ready), Debian, everything else |
 
@@ -92,7 +92,7 @@ phosphor-fi --drives [--json]     drives, and which one is the boot drive
 phosphor-fi --search QUERY [DIR…] forgiving name search (default: here)
 phosphor-fi --dupes DIR…          identical files across folders/drives
 phosphor-fi --scope               what Phosphor may touch on this machine
-phosphor-fi --cmd '<json>'        send one request to a running Fi
+phosphor-fi --cmd '<json>'        send one request to a running Files
 phosphor-fi --tool-schema         Phosphor's tools, as function definitions
 phosphor-fi --selftest            check drive detection and the scope
 ```

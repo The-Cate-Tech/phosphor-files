@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dennis Walter Godowsky
-//! phosphor-fi — Phosphor Fi Files. Open the window, or use it from the terminal:
+//! phosphor-fi — Phosphor Files. Open the window, or use it from the terminal:
 //!
 //!   phosphor-fi [FOLDER]              open a window (at FOLDER)
 //!   phosphor-fi --drives [--json]     drives, and which one is the boot drive
 //!   phosphor-fi --search QUERY [DIR…] forgiving name search (default: here)
 //!   phosphor-fi --dupes DIR…          identical files across folders/drives
 //!   phosphor-fi --scope               what Phosphor may touch on this machine
-//!   phosphor-fi --cmd '<json>'        send one request to a running Fi
+//!   phosphor-fi --cmd '<json>'        send one request to a running Files
 //!   phosphor-fi --tool-schema         Phosphor's tools, as function definitions
 //!   phosphor-fi --selftest            check drive detection and the scope
 //!   phosphor-fi --version
@@ -69,7 +69,7 @@ fn main() -> ExitCode {
     };
     match args.first().map(String::as_str) {
         Some("--version") | Some("-V") => {
-            println!("Phosphor Fi Files {}", env!("CARGO_PKG_VERSION"));
+            println!("Phosphor Files {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
         Some("--help") | Some("-h") => {
@@ -87,7 +87,7 @@ fn main() -> ExitCode {
                 println!("  {}", p.display());
             }
             println!(
-                "It can never delete permanently, and nothing moves until you press Apply in Fi.\n"
+                "It can never delete permanently, and nothing moves until you press Apply in Files.\n"
             );
             print_drives(false);
             ExitCode::SUCCESS

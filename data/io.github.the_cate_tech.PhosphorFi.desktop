@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Phosphor Fi Files
+Name=Phosphor Files
 GenericName=File Manager
 Comment=Browse your files and drives; forgiving search, live drives, duplicates, open in Pt
 Exec=phosphor-fi %U

@@ -27,7 +27,7 @@ ALLOWED=(
     # Reviewed 2026-12-17 for the suite:
     "MIT / Apache-2.0" "Unlicense/MIT" "Zlib" "CC0-1.0"
     "BlueOak-1.0.0 OR MIT OR Apache-2.0" "BSD-2-Clause OR Apache-2.0 OR MIT"
-    # Reviewed 2026-12-19 for Fi (rphonetic pulls enum-iterator): 0BSD is
+    # Reviewed 2026-12-19 for Files (rphonetic pulls enum-iterator): 0BSD is
     # public-domain-equivalent, no conditions, so GPL-compatible.
     "0BSD"
     # blake3 and its helper: each offers CC0/Apache-2.0, both GPL-3.0-compatible.

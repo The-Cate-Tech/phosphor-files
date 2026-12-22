@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dennis Walter Godowsky
-//! What Phosphor may touch through Fi. Enforced here, in Fi, on every path a
+//! What Phosphor may touch through Files. Enforced here, in Files, on every path a
 //! request names, so no model output can widen it.
 //!
 //! * Any drive that is NOT the boot drive: read, move, and send to Trash.
 //! * The boot drive: only inside Downloads, Pictures, Videos and Documents
 //!   (your XDG folders), and the same rights there.
-//! * Nothing, anywhere, is ever deleted permanently through Phosphor. Fi has
+//! * Nothing, anywhere, is ever deleted permanently through Phosphor. Files has
 //!   no such command on its bus.
 //!
 //! Paths are resolved first (symlinks, `..`), so a link inside Downloads

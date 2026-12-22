@@ -62,9 +62,9 @@ pub fn show(win: &Rc<Win>, plan: Plan) {
     let from_phosphor = plan.source == "phosphor";
     let body = gtk::Box::new(gtk::Orientation::Vertical, 12);
     let who = gtk::Label::new(Some(&if from_phosphor {
-        "Proposed by Phosphor. Nothing has changed yet: look it over, then Apply or Cancel. Fi never overwrites, and Undo puts everything back.".to_string()
+        "Proposed by Phosphor. Nothing has changed yet: look it over, then Apply or Cancel. Files never overwrites, and Undo puts everything back.".to_string()
     } else {
-        "Nothing has changed yet. Fi never overwrites, and Undo puts everything back.".to_string()
+        "Nothing has changed yet. Files never overwrites, and Undo puts everything back.".to_string()
     }));
     who.set_wrap(true);
     who.set_xalign(0.0);
@@ -75,7 +75,7 @@ pub fn show(win: &Rc<Win>, plan: Plan) {
     let problems = organize::validate(&plan, fence.as_ref()).err();
     if let Some(p) = &problems {
         let l = gtk::Label::new(Some(&format!(
-            "Fi can't apply this as it stands:\n• {}",
+            "Files can't apply this as it stands:\n• {}",
             p.join("\n• ")
         )));
         l.set_wrap(true);

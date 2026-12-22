@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Run Phosphor Fi's release binary and unit tests inside clean Rocky 10,
+# Run Phosphor Files's release binary and unit tests inside clean Rocky 10,
 # Fedora, Arch and Debian containers, using each distribution's own GTK 4
 # and libadwaita (the same way the AppImage runs), plus a GUI smoke test.
 #

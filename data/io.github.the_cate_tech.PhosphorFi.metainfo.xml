@@ -3,14 +3,14 @@
   <id>io.github.the_cate_tech.PhosphorFi</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <name>Phosphor Fi Files</name>
+  <name>Phosphor Files</name>
   <summary>A simple, fast file manager with forgiving search</summary>
   <developer id="io.github.the_cate_tech">
     <name>Cate-Tech</name>
   </developer>
   <description>
     <p>
-      Fi is a plain file manager in the spirit of GNOME Files, in the Phosphor
+      Files is a plain file manager in the spirit of GNOME Files, in the Phosphor
       suite's dark, modern look. No telemetry and no network code: nothing
       leaves your computer.
     </p>
@@ -33,6 +33,11 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.1.1" date="2026-12-21">
+      <description>
+        <p>Phosphor Fi Files is now Phosphor Files, with a new icon. Nothing else changed.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-19">
       <description>
         <p>First release: live drives, forgiving search, copy path, multi-window drag and drop, Open in Pt, duplicate finder, organize preview with undo, Phosphor link.</p>

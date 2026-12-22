@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Build Phosphor-Fi-<version>-x86_64.AppImage.
+# Build Phosphor-Files-<version>-x86_64.AppImage.
 #
 # Inside: the phosphor-fi binary, icon, desktop file, licenses. Nothing else:
 # GTK 4 and libadwaita come from the host (every supported distro has them),
@@ -15,7 +15,7 @@ ver=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
 id=io.github.the_cate_tech.PhosphorFi
 work=build-aux/appimage/work
 app=$work/AppDir
-out="dist/Phosphor-Fi-$ver-x86_64.AppImage"
+out="dist/Phosphor-Files-$ver-x86_64.AppImage"
 rm -rf "$app" && mkdir -p "$app/usr/bin" dist
 
 cargo build --release --locked
@@ -33,14 +33,14 @@ cp data/icons/hicolor/256x256/apps/$id.png "$app/.DirIcon"
 
 cat > "$app/AppRun" <<'RUN'
 #!/bin/sh
-# Phosphor Fi AppImage launcher: GTK 4 and libadwaita from the host.
+# Phosphor Files AppImage launcher: GTK 4 and libadwaita from the host.
 here="$(dirname "$(readlink -f "$0")")"
 missing=""
 for l in libgtk-4.so.1 libadwaita-1.so.0; do
   ldconfig -p 2>/dev/null | grep -q "$l" || missing="$missing $l"
 done
 if [ -n "$missing" ]; then
-  echo "Phosphor Fi needs these system libraries:$missing" >&2
+  echo "Phosphor Files needs these system libraries:$missing" >&2
   echo "See https://github.com/The-Cate-Tech/phosphor-fi/blob/main/docs/BUILDING.md#run-the-appimage" >&2
 fi
 exec "$here/usr/bin/phosphor-fi" "$@"
