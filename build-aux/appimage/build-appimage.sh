@@ -41,7 +41,7 @@ for l in libgtk-4.so.1 libadwaita-1.so.0; do
 done
 if [ -n "$missing" ]; then
   echo "Phosphor Files needs these system libraries:$missing" >&2
-  echo "See https://github.com/The-Cate-Tech/phosphor-fi/blob/main/docs/BUILDING.md#run-the-appimage" >&2
+  echo "See https://github.com/The-Cate-Tech/phosphor-files/blob/main/docs/BUILDING.md#run-the-appimage" >&2
 fi
 exec "$here/usr/bin/phosphor-fi" "$@"
 RUN

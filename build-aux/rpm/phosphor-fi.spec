@@ -18,7 +18,7 @@ Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Phosphor Files: a simple file manager with forgiving search
 License:        GPL-3.0-or-later AND MIT AND Apache-2.0 AND BSD-3-Clause AND 0BSD AND CC0-1.0 AND Unicode-3.0
-URL:            https://github.com/The-Cate-Tech/phosphor-fi
+URL:            https://github.com/The-Cate-Tech/phosphor-files
 Source0:        %{name}-%{version}-vendored.tar.gz
 
 ExclusiveArch:  x86_64 aarch64

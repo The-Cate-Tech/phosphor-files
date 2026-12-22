@@ -5,7 +5,7 @@ edition = "2021"
 authors = ["Dennis Walter Godowsky"]
 license = "GPL-3.0-or-later"
 description = "Phosphor Files: a simple, fast file manager for Linux from the Phosphor suite."
-repository = "https://github.com/The-Cate-Tech/phosphor-fi"
+repository = "https://github.com/The-Cate-Tech/phosphor-files"
 readme = "README.md"
 rust-version = "1.88"
 

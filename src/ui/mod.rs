@@ -322,8 +322,8 @@ fn install_app_actions(a: &Rc<App>) {
                 .application_icon(crate::APP_ID)
                 .developer_name("Dennis Walter Godowsky · Cate-Tech")
                 .version(env!("CARGO_PKG_VERSION"))
-                .website("https://github.com/The-Cate-Tech/phosphor-fi")
-                .issue_url("https://github.com/The-Cate-Tech/phosphor-fi/issues")
+                .website("https://github.com/The-Cate-Tech/phosphor-files")
+                .issue_url("https://github.com/The-Cate-Tech/phosphor-files/issues")
                 .license_type(gtk::License::Gpl30)
                 .comments("A simple file manager from the Phosphor suite. No telemetry; nothing leaves your machine.")
                 .build();

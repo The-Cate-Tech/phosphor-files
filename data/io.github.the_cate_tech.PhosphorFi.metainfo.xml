@@ -25,8 +25,8 @@
     </ul>
   </description>
   <launchable type="desktop-id">io.github.the_cate_tech.PhosphorFi.desktop</launchable>
-  <url type="homepage">https://github.com/The-Cate-Tech/phosphor-fi</url>
-  <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-fi/issues</url>
+  <url type="homepage">https://github.com/The-Cate-Tech/phosphor-files</url>
+  <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-files/issues</url>
   <content_rating type="oars-1.1"/>
   <supports>
     <control>pointing</control>

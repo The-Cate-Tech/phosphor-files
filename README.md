@@ -2,7 +2,7 @@
 
 <img src="data/icons/hicolor/256x256/apps/io.github.the_cate_tech.PhosphorFi.png" width="96" align="right" alt="Files icon">
 
-**Files** is a plain, fast file manager for Linux from the Phosphor suite
+**Phosphor Files** (formerly Phosphor Fi Files) is a plain, fast file manager for Linux from the Phosphor suite
 (Cate-Tech). It looks and works like GNOME Files, in Phosphor's dark, modern
 style, and adds the things that were missing.
 

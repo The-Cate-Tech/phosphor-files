@@ -25,4 +25,4 @@ people. Keep the copyright notices and the license, as the GPL requires.
 
 Patches sent back to this project don't need a rename, of course.
 
-Questions: open an issue at https://github.com/The-Cate-Tech/phosphor-fi.
+Questions: open an issue at https://github.com/The-Cate-Tech/phosphor-files.
