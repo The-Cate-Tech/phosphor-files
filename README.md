@@ -109,4 +109,5 @@ phosphor-fi --selftest            check drive detection and the scope
 
 GPL-3.0-or-later, Copyright (C) 2026 Dennis Walter Godowsky. The names and
 icon are trademarks: see [TRADEMARKS.md](TRADEMARKS.md). Third-party
-software: [THIRD-PARTY.md](THIRD-PARTY.md).
+software: [THIRD-PARTY.md](THIRD-PARTY.md). Every licensing decision in one place:
+[docs/LICENSING.md](docs/LICENSING.md).
