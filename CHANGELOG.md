@@ -24,6 +24,8 @@ while it worked.
 - **Empty Trash.** In the Trash, a bar offers *Empty Trash* (it asks first, as
   this can't be undone); it's also in the menu. The sidebar's Trash icon shows
   when the Trash has something in it.
+- Fixed: opening the Phosphor link could, for an instant, make a folder created
+  at the same moment unusable ("Permission denied").
 - Store listing: shorter summary, brand colours and pictures.
 
 **Downloads**

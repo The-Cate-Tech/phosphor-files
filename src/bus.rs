@@ -24,7 +24,7 @@ use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::{UnixListener, UnixStream};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
@@ -229,12 +229,7 @@ pub fn serve(handler: Handler) -> std::io::Result<Server> {
         }
         std::fs::remove_file(&path)?;
     }
-    // Create it owner-only from the start (no window where it's 0755).
-    let old = unsafe { libc::umask(0o177) };
-    let bound = UnixListener::bind(&path);
-    unsafe { libc::umask(old) };
-    let listener = bound?;
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
+    let listener = bind_private(&path)?;
     std::thread::Builder::new()
         .name("fi-bus".into())
         .spawn(move || {
@@ -244,6 +239,26 @@ pub fn serve(handler: Handler) -> std::io::Result<Server> {
             }
         })?;
     Ok(Server { path })
+}
+
+/// Bind an owner-only (0600) socket with no moment where others could connect:
+/// it's made inside a new 0700 folder, then renamed into place. Not done with
+/// umask(), which is process-wide: a folder another thread created at that
+/// instant came out without its x bit and couldn't be opened.
+fn bind_private(path: &Path) -> std::io::Result<UnixListener> {
+    use std::os::unix::fs::DirBuilderExt;
+    let dir = path.with_file_name(format!(".fi-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
+    let r = (|| {
+        let tmp = dir.join("s");
+        let listener = UnixListener::bind(&tmp)?;
+        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600))?;
+        std::fs::rename(&tmp, path)?;
+        Ok(listener)
+    })();
+    let _ = std::fs::remove_dir_all(&dir);
+    r
 }
 
 fn handle_conn(stream: UnixStream, h: Handler) {
