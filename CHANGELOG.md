@@ -1,8 +1,37 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-12-27
 
+Fixes for big copies, found by Dennis: dragging a large file to another drive
+seemed to copy only part of it, never offered to move it, and showed nothing
+while it worked.
+
+- **Progress you can see.** Every copy or move gets a bar at the bottom of the
+  window: bytes done of total, speed, time left, the file it's on, and a
+  Cancel button.
+- **No more half-copied files.** Each file is written to a hidden part file and
+  only renamed into place once every byte is written and saved to the disk. If
+  a copy fails or you cancel it, nothing partial is left behind, and a move
+  never deletes the original until the copy is complete.
+- **Move or copy, your choice.** Dropping on another drive now asks "Move" or
+  "Copy" instead of silently copying. Shift still forces a move and Ctrl a copy;
+  on the same drive it moves, as before.
+- **Checked before it starts.** Free space is checked first, and so is FAT32's
+  4 GB file limit (common on USB sticks), with a plain explanation and the fix
+  (format the stick as exFAT) instead of a copy that dies part way.
+- **Problems stay on screen** in a dialog until you dismiss them, instead of a
+  toast that disappears.
+- **Empty Trash.** In the Trash, a bar offers *Empty Trash* (it asks first, as
+  this can't be undone); it's also in the menu. The sidebar's Trash icon shows
+  when the Trash has something in it.
 - Store listing: shorter summary, brand colours and pictures.
+
+**Downloads**
+- **RPM** for Rocky/RHEL 10+ and Fedora, plus the source RPM. It's also in the
+  Phosphor repository, so it updates through GNOME Software and `dnf`.
+- **AppImage**: one file for most distros (GTK 4.14+, libadwaita 1.5+).
+- **Flatpak** bundle.
+- Source tarballs (plain, and vendored for offline builds).
 
 ## 0.1.1 — 2026-12-21
 

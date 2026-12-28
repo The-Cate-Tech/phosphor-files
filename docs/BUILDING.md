@@ -26,8 +26,8 @@ Offline from the vendored tarball: `cargo build --release --offline`.
 
 ```
 sudo dnf install rpm-build cargo rust gcc gtk4-devel libadwaita-devel desktop-file-utils
-rpmbuild -ta phosphor-fi-0.1.1-vendored.tar.gz
-sudo dnf install ~/rpmbuild/RPMS/x86_64/phosphor-fi-0.1.1-1.*.rpm
+rpmbuild -ta phosphor-fi-0.1.2-vendored.tar.gz
+sudo dnf install ~/rpmbuild/RPMS/x86_64/phosphor-fi-0.1.2-1.*.rpm
 ```
 
 The spec is `build-aux/rpm/phosphor-fi.spec` (inside the vendored tarball,
@@ -45,8 +45,8 @@ Rocky 10, Fedora 42+, Debian 13, Arch).
 It uses your system's GTK 4 and libadwaita (nothing else is needed):
 
 ```
-chmod +x Phosphor-Files-0.1.1-x86_64.AppImage
-./Phosphor-Files-0.1.1-x86_64.AppImage
+chmod +x Phosphor-Files-0.1.2-x86_64.AppImage
+./Phosphor-Files-0.1.2-x86_64.AppImage
 ```
 
 If it says libraries are missing: `sudo dnf install gtk4 libadwaita`

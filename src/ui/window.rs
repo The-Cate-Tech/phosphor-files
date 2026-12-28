@@ -43,6 +43,9 @@ pub struct Win {
     view: gtk::ColumnView,
     folder_col: gtk::ColumnViewColumn,
     status: gtk::Label,
+    transfers: gtk::Box,
+    trash_banner: adw::Banner,
+    trash_monitor: RefCell<Option<gio::FileMonitor>>,
     btn_back: gtk::Button,
     btn_fwd: gtk::Button,
     btn_up: gtk::Button,
@@ -71,70 +74,8 @@ pub fn display_location(f: &gio::File) -> String {
         .unwrap_or_else(|| f.uri().to_string())
 }
 
-/// "name (2).ext", "name (3).ext"… until nothing's there.
-pub fn unique_target(dir: &Path, name: &str) -> PathBuf {
-    let first = dir.join(name);
-    if std::fs::symlink_metadata(&first).is_err() {
-        return first;
-    }
-    let (stem, ext) = match crate::fuzzy::extension(name) {
-        Some(e) if !name.starts_with('.') => (&name[..name.len() - e.len() - 1], format!(".{e}")),
-        _ => (name, String::new()),
-    };
-    (2..)
-        .map(|n| dir.join(format!("{stem} ({n}){ext}")))
-        .find(|p| std::fs::symlink_metadata(p).is_err())
-        .unwrap()
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Mode {
-    Copy,
-    Move,
-    /// Move on the same drive, copy to another (like GNOME Files).
-    Auto,
-}
-
-/// Copy or move `srcs` into `dest`. Never overwrites: a name that's taken
-/// gets " (2)". Returns (done, problems).
-pub fn transfer(srcs: &[PathBuf], dest: &Path, mode: Mode) -> (usize, usize, Vec<String>) {
-    use std::os::unix::fs::MetadataExt;
-    let (mut moved, mut copied) = (0, 0);
-    let mut problems = Vec::new();
-    let dest_dev = std::fs::metadata(dest).map(|m| m.dev()).ok();
-    for src in srcs {
-        let Some(name) = src.file_name().map(|n| n.to_string_lossy().into_owned()) else {
-            continue;
-        };
-        if dest.starts_with(src) {
-            problems.push(format!("can't put {} inside itself", src.display()));
-            continue;
-        }
-        let same_dev = std::fs::symlink_metadata(src)
-            .map(|m| Some(m.dev()) == dest_dev)
-            .unwrap_or(false);
-        let moving = match mode {
-            Mode::Copy => false,
-            Mode::Move => true,
-            Mode::Auto => same_dev,
-        };
-        if moving && src.parent() == Some(dest) {
-            continue; // already here
-        }
-        let target = unique_target(dest, &name);
-        let r = if moving {
-            organize::move_path(src, &target)
-        } else {
-            organize::copy_tree(src, &target)
-        };
-        match r {
-            Ok(()) if moving => moved += 1,
-            Ok(()) => copied += 1,
-            Err(e) => problems.push(format!("{}: {e}", src.display())),
-        }
-    }
-    (moved, copied, problems)
-}
+use crate::transfer;
+pub use crate::transfer::Mode;
 
 fn make_info(file: &gio::File) -> Option<gio::FileInfo> {
     let info = file
@@ -242,6 +183,9 @@ impl Win {
             view,
             folder_col,
             status: gtk::Label::new(None),
+            transfers: gtk::Box::new(gtk::Orientation::Vertical, 0),
+            trash_banner: adw::Banner::new("Items in Trash can be restored, or deleted for good"),
+            trash_monitor: RefCell::new(None),
             btn_back: gtk::Button::from_icon_name("go-previous-symbolic"),
             btn_fwd: gtk::Button::from_icon_name("go-next-symbolic"),
             btn_up: gtk::Button::from_icon_name("go-up-symbolic"),
@@ -445,6 +389,7 @@ impl Win {
         sec.append(Some("Tidy This Folder by Type…"), Some("win.tidy"));
         sec.append(Some("Find Duplicates Here…"), Some("win.dupes"));
         sec.append(Some("Undo Last Organize"), Some("win.undo-organize"));
+        sec.append(Some("Empty Trash…"), Some("win.empty-trash"));
         menu.append_section(None, &sec);
         let sec = gio::Menu::new();
         sec.append(Some("Preferences"), Some("app.preferences"));
@@ -549,8 +494,35 @@ impl Win {
         let content = adw::ToolbarView::new();
         content.add_top_bar(&header);
         content.add_top_bar(&sbar);
+        self.trash_banner.set_button_label(Some("Empty Trash"));
+        let weak = self.weak();
+        self.trash_banner.connect_button_clicked(move |_| {
+            if let Some(w) = weak.upgrade() {
+                w.empty_trash();
+            }
+        });
+        content.add_top_bar(&self.trash_banner);
+        // Keep the sidebar's Trash icon (empty/full) and the banner current.
+        if let Some(d) = dirs::data_local_dir() {
+            let dir = gio::File::for_path(d.join("Trash/files"));
+            if let Ok(m) =
+                dir.monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)
+            {
+                let weak = self.weak();
+                m.connect_changed(move |_, _, _, _| {
+                    if let Some(w) = weak.upgrade() {
+                        w.refresh_sidebar();
+                        w.update_trash_banner();
+                    }
+                });
+                *self.trash_monitor.borrow_mut() = Some(m);
+            }
+        }
         content.set_content(Some(&scroll));
-        content.add_bottom_bar(&self.status);
+        let bottom = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        bottom.append(&self.transfers);
+        bottom.append(&self.status);
+        content.add_bottom_bar(&bottom);
 
         // Sidebar
         let side_scroll = gtk::ScrolledWindow::new();
@@ -854,28 +826,151 @@ impl Win {
         true
     }
 
+    /// Entry point for drops and paste. Across drives with no key held, asks
+    /// whether to move or copy (GNOME Files silently copies, which is what
+    /// made big moves look like they "only copied").
     pub fn run_transfer(self: &Rc<Self>, srcs: Vec<PathBuf>, dest: PathBuf, mode: Mode) {
         if srcs.is_empty() {
             return;
         }
-        let n = srcs.len();
-        self.status.set_text(&format!(
-            "{} {n} item(s)…",
-            if mode == Mode::Copy {
-                "Copying"
-            } else {
-                "Moving"
-            }
-        ));
+        let cross = srcs.iter().any(|s| !transfer::same_drive(s, &dest));
+        if mode != Mode::Auto || !cross {
+            self.start_transfer(srcs, dest, mode);
+            return;
+        }
+        let what = if srcs.len() == 1 {
+            srcs[0]
+                .file_name()
+                .map(|n| format!("“{}”", n.to_string_lossy()))
+                .unwrap_or_else(|| "this item".into())
+        } else {
+            format!("{} items", srcs.len())
+        };
+        let where_ = dest
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| dest.display().to_string());
+        let dialog = adw::AlertDialog::new(
+            Some(&format!("Move or copy {what}?")),
+            Some(&format!(
+                "“{where_}” is on another drive. Moving copies everything first and \
+                 removes the original only once the copy is complete."
+            )),
+        );
+        dialog.add_responses(&[("cancel", "Cancel"), ("copy", "Copy"), ("move", "Move")]);
+        dialog.set_response_appearance("move", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("move"));
+        dialog.set_close_response("cancel");
         let weak = self.weak();
+        dialog.connect_response(None, move |_, r| {
+            let Some(w) = weak.upgrade() else { return };
+            match r {
+                "move" => w.start_transfer(srcs.clone(), dest.clone(), Mode::Move),
+                "copy" => w.start_transfer(srcs.clone(), dest.clone(), Mode::Copy),
+                _ => {}
+            }
+        });
+        dialog.present(Some(&self.window));
+    }
+
+    fn start_transfer(self: &Rc<Self>, srcs: Vec<PathBuf>, dest: PathBuf, mode: Mode) {
+        let n = srcs.len();
+        let verb = if mode == Mode::Copy {
+            "Copying"
+        } else {
+            "Moving"
+        };
         let dest_name = dest
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_else(|| dest.display().to_string());
+
+        // One row per transfer: what, a bar, how far/how fast, and Cancel.
+        let progress = transfer::Progress::new();
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        row.set_margin_start(10);
+        row.set_margin_end(6);
+        row.set_margin_top(4);
+        row.set_margin_bottom(2);
+        let text = gtk::Box::new(gtk::Orientation::Vertical, 3);
+        text.set_hexpand(true);
+        let title = gtk::Label::new(Some(&format!("{verb} {n} item(s) to {dest_name}…")));
+        title.set_xalign(0.0);
+        title.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+        title.add_css_class("caption-heading");
+        let bar = gtk::ProgressBar::new();
+        let detail = gtk::Label::new(Some("Getting ready…"));
+        detail.set_xalign(0.0);
+        detail.add_css_class("caption");
+        detail.add_css_class("dim-label");
+        text.append(&title);
+        text.append(&bar);
+        text.append(&detail);
+        let cancel = gtk::Button::from_icon_name("process-stop-symbolic");
+        cancel.set_tooltip_text(Some("Cancel"));
+        cancel.set_valign(gtk::Align::Center);
+        cancel.add_css_class("flat");
+        cancel.add_css_class("circular");
+        {
+            let p = progress.clone();
+            let d = detail.clone();
+            cancel.connect_clicked(move |b| {
+                p.cancel.store(true, Ordering::Relaxed);
+                b.set_sensitive(false);
+                d.set_text("Cancelling…");
+            });
+        }
+        row.append(&text);
+        row.append(&cancel);
+        self.transfers.append(&row);
+
+        // Refresh the row four times a second.
+        let started = std::time::Instant::now();
+        let tick = {
+            let p = progress.clone();
+            let (bar, detail) = (bar.clone(), detail.clone());
+            glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
+                let done = p.done.load(Ordering::Relaxed);
+                let total = p.total.load(Ordering::Relaxed);
+                if total > 0 && !p.cancelled() {
+                    bar.set_fraction((done as f64 / total as f64).min(1.0));
+                    let secs = started.elapsed().as_secs_f64().max(0.25);
+                    let rate = done as f64 / secs;
+                    let left = if rate > 1.0 && total > done {
+                        let s = ((total - done) as f64 / rate) as u64;
+                        if s >= 60 {
+                            format!(" · about {} min left", s.div_ceil(60))
+                        } else {
+                            format!(" · about {s} s left")
+                        }
+                    } else {
+                        String::new()
+                    };
+                    let cur = p.current.lock().map(|c| c.clone()).unwrap_or_default();
+                    detail.set_text(&format!(
+                        "{} of {} · {}/s{left}{}",
+                        transfer::human(done),
+                        transfer::human(total),
+                        transfer::human(rate as u64),
+                        if cur.is_empty() {
+                            String::new()
+                        } else {
+                            format!(" · {cur}")
+                        }
+                    ));
+                }
+                glib::ControlFlow::Continue
+            })
+        };
+
+        let weak = self.weak();
         glib::spawn_future_local(async move {
             let d2 = dest.clone();
-            let r = gio::spawn_blocking(move || transfer(&srcs, &d2, mode)).await;
+            let p2 = progress.clone();
+            let r = gio::spawn_blocking(move || transfer::transfer(&srcs, &d2, mode, &p2)).await;
+            tick.remove();
             let Some(w) = weak.upgrade() else { return };
+            w.transfers.remove(&row);
             w.update_status();
             let plural = |n: usize| {
                 if n == 1 {
@@ -885,23 +980,38 @@ impl Win {
                 }
             };
             match r {
-                Ok((moved, copied, problems)) => {
+                Ok(o) => {
                     let mut parts = Vec::new();
-                    if moved > 0 {
-                        parts.push(format!("Moved {}", plural(moved)));
+                    if o.moved > 0 {
+                        parts.push(format!("Moved {}", plural(o.moved)));
                     }
-                    if copied > 0 {
-                        parts.push(format!("Copied {}", plural(copied)));
+                    if o.copied > 0 {
+                        parts.push(format!("Copied {}", plural(o.copied)));
                     }
-                    let mut msg = if parts.is_empty() {
-                        "Nothing to do".to_string()
+                    let mut msg = if o.cancelled {
+                        "Cancelled. Nothing half-copied was left behind".to_string()
+                    } else if parts.is_empty() {
+                        "Nothing was copied".to_string()
                     } else {
                         format!("{} to {dest_name}", parts.join(", "))
                     };
-                    if !problems.is_empty() {
-                        msg.push_str(&format!(" · {}", problems.join("; ")));
+                    if !o.problems.is_empty() {
+                        // Problems matter more than a toast: show them until dismissed.
+                        let dialog = adw::AlertDialog::new(
+                            Some(if parts.is_empty() {
+                                "Couldn't finish"
+                            } else {
+                                "Finished with problems"
+                            }),
+                            Some(&format!("{msg}\n\n{}", o.problems.join("\n"))),
+                        );
+                        dialog.add_response("ok", "OK");
+                        dialog.present(Some(&w.window));
+                        msg.clear();
                     }
-                    w.toast(&msg);
+                    if !msg.is_empty() {
+                        w.toast(&msg);
+                    }
                 }
                 Err(_) => w.toast("The copy stopped unexpectedly"),
             }
@@ -925,6 +1035,7 @@ impl Win {
         }
         self.dir_list.set_file(Some(f));
         self.path_entry.set_text(&display_location(f));
+        self.update_trash_banner();
         let name = f
             .basename()
             .map(|b| b.display().to_string())
@@ -1059,6 +1170,45 @@ impl Win {
         {
             a.set_state(&self.app.settings.borrow().show_hidden.to_variant());
         }
+    }
+
+    fn update_trash_banner(&self) {
+        let f = self.location();
+        let here = organize::is_trash_location(&f.uri(), f.path().as_deref());
+        self.trash_banner
+            .set_revealed(here && !organize::trash_is_empty());
+    }
+
+    /// Asks, then deletes everything in every Trash folder for good.
+    pub fn empty_trash(self: &Rc<Self>) {
+        let dialog = adw::AlertDialog::new(
+            Some("Empty the Trash?"),
+            Some("Everything in the Trash is deleted for good. This can't be undone."),
+        );
+        dialog.add_responses(&[("cancel", "Cancel"), ("empty", "Empty Trash")]);
+        dialog.set_response_appearance("empty", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let weak = self.weak();
+        dialog.connect_response(Some("empty"), move |_, _| {
+            let weak = weak.clone();
+            glib::spawn_future_local(async move {
+                let r = gio::spawn_blocking(organize::empty_trash).await;
+                let Some(w) = weak.upgrade() else { return };
+                match r {
+                    Ok((n, p)) if p.is_empty() => w.toast(&format!("Deleted {n} item(s) for good")),
+                    Ok((n, p)) => w.toast(&format!(
+                        "Deleted {n} item(s); {} couldn't be: {}",
+                        p.len(),
+                        p.join("; ")
+                    )),
+                    Err(_) => w.toast("Emptying the Trash stopped unexpectedly"),
+                }
+                w.refresh_sidebar();
+                w.update_trash_banner();
+            });
+        });
+        dialog.present(Some(&self.window));
     }
 
     pub fn refresh_sidebar(self: &Rc<Self>) {
@@ -1464,6 +1614,7 @@ impl Win {
             }),
         );
         add("trash", Box::new(|w| w.trash_selected()));
+        add("empty-trash", Box::new(|w| w.empty_trash()));
         add(
             "rename",
             Box::new(|w| {
@@ -1586,7 +1737,8 @@ impl Win {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+
+    use crate::transfer::unique_target;
 
     #[test]
     fn unique_names() {
@@ -1598,24 +1750,5 @@ mod tests {
         assert_eq!(unique_target(d, "a.txt"), d.join("a (3).txt"));
         std::fs::write(d.join(".bashrc"), "").unwrap();
         assert_eq!(unique_target(d, ".bashrc"), d.join(".bashrc (2)"));
-    }
-
-    #[test]
-    fn transfer_never_overwrites_and_refuses_self() {
-        let t = tempfile::tempdir().unwrap();
-        let d = t.path();
-        std::fs::create_dir_all(d.join("A/sub")).unwrap();
-        std::fs::create_dir_all(d.join("B")).unwrap();
-        std::fs::write(d.join("A/f.txt"), "1").unwrap();
-        std::fs::write(d.join("B/f.txt"), "2").unwrap();
-        let (_, n, p) = transfer(&[d.join("A/f.txt")], &d.join("B"), Mode::Copy);
-        assert_eq!((n, p.len()), (1, 0));
-        assert_eq!(std::fs::read_to_string(d.join("B/f.txt")).unwrap(), "2");
-        assert_eq!(std::fs::read_to_string(d.join("B/f (2).txt")).unwrap(), "1");
-        let (n, _, p) = transfer(&[d.join("A")], &d.join("A/sub"), Mode::Move);
-        assert_eq!((n, p.len()), (0, 1));
-        let (n, _, _) = transfer(&[d.join("A/f.txt")], &d.join("B"), Mode::Auto);
-        assert_eq!(n, 1);
-        assert!(!d.join("A/f.txt").exists(), "same drive moves");
     }
 }

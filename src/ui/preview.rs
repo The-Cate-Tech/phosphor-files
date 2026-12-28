@@ -64,7 +64,8 @@ pub fn show(win: &Rc<Win>, plan: Plan) {
     let who = gtk::Label::new(Some(&if from_phosphor {
         "Proposed by Phosphor. Nothing has changed yet: look it over, then Apply or Cancel. Files never overwrites, and Undo puts everything back.".to_string()
     } else {
-        "Nothing has changed yet. Files never overwrites, and Undo puts everything back.".to_string()
+        "Nothing has changed yet. Files never overwrites, and Undo puts everything back."
+            .to_string()
     }));
     who.set_wrap(true);
     who.set_xalign(0.0);

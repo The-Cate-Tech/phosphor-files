@@ -205,7 +205,12 @@ pub fn rebuild(win: &Rc<Win>) {
                 .join("Trash/files"),
         )
     };
-    let (r, _) = row("user-trash-symbolic", "Trash", None, &display(&trash));
+    let trash_icon = if crate::organize::trash_is_empty() {
+        "user-trash-symbolic"
+    } else {
+        "user-trash-full-symbolic"
+    };
+    let (r, _) = row(trash_icon, "Trash", None, &display(&trash));
     push(r, Target::Place(trash));
 
     push(heading("Drives"), Target::None);

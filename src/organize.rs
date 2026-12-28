@@ -318,6 +318,85 @@ fn trash_dirs(orig: &Path) -> Vec<(PathBuf, PathBuf)> {
     v
 }
 
+/// Every Trash folder this user has right now: the home Trash and the
+/// `.Trash-$UID` / `.Trash/$UID` folders at the top of each mounted drive
+/// (freedesktop.org Trash spec). Only folders that exist are returned.
+pub fn all_trash_dirs() -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    if let Some(d) = dirs::data_local_dir() {
+        v.push(d.join("Trash"));
+    }
+    let uid = unsafe { libc::getuid() };
+    for mp in crate::mounts::read_mountinfo()
+        .into_iter()
+        .map(|e| e.mount_point)
+    {
+        v.push(mp.join(format!(".Trash-{uid}")));
+        v.push(mp.join(".Trash").join(uid.to_string()));
+    }
+    v.sort();
+    v.dedup();
+    v.retain(|d| d.join("files").is_dir());
+    v
+}
+
+/// True when nothing is waiting in any Trash folder.
+pub fn trash_is_empty() -> bool {
+    trash_is_empty_in(&all_trash_dirs())
+}
+
+fn trash_is_empty_in(dirs: &[PathBuf]) -> bool {
+    dirs.iter().all(|d| {
+        std::fs::read_dir(d.join("files"))
+            .map(|mut r| r.next().is_none())
+            .unwrap_or(true)
+    })
+}
+
+/// Deletes everything in every Trash folder for good. Returns how many
+/// items were removed and any that couldn't be.
+pub fn empty_trash() -> (usize, Vec<String>) {
+    empty_trash_in(&all_trash_dirs())
+}
+
+fn empty_trash_in(dirs: &[PathBuf]) -> (usize, Vec<String>) {
+    let (mut n, mut problems) = (0, Vec::new());
+    for d in dirs {
+        for sub in ["files", "info", "expunged"] {
+            let Ok(rd) = std::fs::read_dir(d.join(sub)) else {
+                continue;
+            };
+            for e in rd.flatten() {
+                let p = e.path();
+                match remove_tree(&p) {
+                    Ok(()) if sub == "files" => n += 1,
+                    Ok(()) => {}
+                    Err(err) => problems.push(format!("{}: {err}", p.display())),
+                }
+            }
+        }
+        let _ = std::fs::remove_file(d.join("directorysizes"));
+    }
+    (n, problems)
+}
+
+/// True when `f` is a Trash folder (trash:/// or a Trash `files` folder).
+pub fn is_trash_location(uri: &str, path: Option<&Path>) -> bool {
+    uri.starts_with("trash:")
+        || path.is_some_and(|p| {
+            p.ends_with("files")
+                && p.parent().is_some_and(|t| {
+                    let n = t
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_default();
+                    n == "Trash"
+                        || n.starts_with(".Trash-")
+                        || t.parent().is_some_and(|g| g.ends_with(".Trash"))
+                })
+        })
+}
+
 /// Put a trashed file back where it was (the newest Trash entry for that
 /// path). Works straight on the Trash folders, so it doesn't need GVfs.
 pub fn restore_from_trash(orig: &Path) -> Result<(), String> {
@@ -584,5 +663,32 @@ mod tests {
             PathBuf::from("inner/f.txt")
         );
         assert!(!r.join("src").exists());
+    }
+
+    #[test]
+    fn emptying_trash_clears_files_and_info() {
+        let t = tempfile::tempdir().unwrap();
+        let tr = t.path().join("Trash");
+        std::fs::create_dir_all(tr.join("files/dir")).unwrap();
+        std::fs::create_dir_all(tr.join("info")).unwrap();
+        std::fs::write(tr.join("files/a.txt"), "x").unwrap();
+        std::fs::write(tr.join("files/dir/b.txt"), "y").unwrap();
+        std::fs::write(tr.join("info/a.txt.trashinfo"), "[Trash Info]").unwrap();
+        let dirs = vec![tr.clone()];
+        assert!(!trash_is_empty_in(&dirs));
+        let (n, p) = empty_trash_in(&dirs);
+        assert_eq!((n, p.len()), (2, 0));
+        assert!(trash_is_empty_in(&dirs));
+        assert!(
+            tr.join("files").is_dir() && tr.join("info").is_dir(),
+            "the Trash itself stays"
+        );
+        assert_eq!(std::fs::read_dir(tr.join("info")).unwrap().count(), 0);
+        assert!(is_trash_location("file:///x", Some(&tr.join("files"))));
+        assert!(is_trash_location("trash:///", None));
+        assert!(!is_trash_location(
+            "file:///home/u/files",
+            Some(Path::new("/home/u/files"))
+        ));
     }
 }

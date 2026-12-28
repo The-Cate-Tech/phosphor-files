@@ -107,9 +107,10 @@ impl App {
                         plan.title = "Organize".into();
                     }
                     match organize::validate(&plan, Some(&scope)) {
-                        Err(problems) => {
-                            Reply::err(format!("Files refused the plan:\n- {}", problems.join("\n- ")))
-                        }
+                        Err(problems) => Reply::err(format!(
+                            "Files refused the plan:\n- {}",
+                            problems.join("\n- ")
+                        )),
                         Ok(checked) => {
                             status
                                 .lock()

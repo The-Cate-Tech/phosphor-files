@@ -60,8 +60,8 @@ counts too. Files enforces this itself, on every path, after resolving symlinks.
 
 | Format | For |
 |---|---|
-| `Phosphor-Files-0.1.1-x86_64.AppImage` | any distro with GTK 4.14+ and libadwaita 1.5+ |
-| RPM (`rpmbuild -ta phosphor-fi-0.1.1-vendored.tar.gz`) | Rocky/RHEL 10, Fedora |
+| `Phosphor-Files-0.1.2-x86_64.AppImage` | any distro with GTK 4.14+ and libadwaita 1.5+ |
+| RPM (`rpmbuild -ta phosphor-fi-0.1.2-vendored.tar.gz`) | Rocky/RHEL 10, Fedora |
 | Flatpak (`build-aux/flatpak/…yml`) | anywhere; read the sandbox note first |
 | Source tarballs | Arch (PKGBUILD-ready), Debian, everything else |
 
