@@ -105,6 +105,10 @@ phosphor-fi --selftest            check drive detection and the scope
 - [docs/TESTING.md](docs/TESTING.md): what's tested, how, and the manual checklist
 - [docs/ROADMAP.md](docs/ROADMAP.md): what's next
 
+## AI assistance
+
+Written with AI assistance (Claude, by Anthropic). Dennis Godowsky decides what it does and answers for it. Details: [AI-POLICY.md](AI-POLICY.md).
+
 ## License
 
 GPL-3.0-or-later, Copyright (C) 2026 Dennis Walter Godowsky. The names and
